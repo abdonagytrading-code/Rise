@@ -1,0 +1,11 @@
+# Rise is a single self-contained static page (rise.html) with no framework,
+# dependencies or build step, so Netlify publishes the repository root as is.
+[build]
+  publish = "."
+  command = ""
+
+# The page is named rise.html rather than index.html, so serve it at the site root.
+[[redirects]]
+  from = "/"
+  to = "/rise.html"
+  status = 200
