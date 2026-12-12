@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rise — Daily Feed</title>
+<meta name="claude:search" content="A daily feed of short tips, quotes and one-minute reads on focus, calm, sleep, confidence, habits and mindset. Pick the interests you care about, scroll one card per screen through a finite set of ten each day, and save favorites to read again. Warm cream and violet look. Similar to a self-improvement or wellbeing reading app.">
+<style>
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#faf6f1;--tint:#efe9f2;--card:#fff;--text:#2a1f1a;--muted:#6f5d50;--line:#e8ddd2;
+  --accent:#b95a33;--accent2:#6a5a9c;--on-accent:#fff;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17120f;--tint:#1f1a28;--card:#221b17;--text:#f2e9e0;--muted:#b3a294;--line:#3a2f28;--accent:#e8956e;--accent2:#a99bdc;--on-accent:#1a120d}}
+:root[data-theme="dark"]{--bg:#17120f;--tint:#1f1a28;--card:#221b17;--text:#f2e9e0;--muted:#b3a294;--line:#3a2f28;--accent:#e8956e;--accent2:#a99bdc;--on-accent:#1a120d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;border-inline:1px solid var(--line);background:var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800}
+.logo{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--on-accent);background:linear-gradient(135deg,var(--accent),var(--accent2))}
+nav{display:flex;gap:4px}
+nav button{min-height:40px;padding:0 9px;border-radius:10px;border:1px solid transparent;background:none;font-weight:700;font-size:.88rem;color:var(--muted)}
+nav button[aria-current="true"]{color:var(--text);border-color:var(--line);background:var(--card)}
+.bar{height:3px;background:var(--line);flex:0 0 auto}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+[hidden]{display:none!important}
+.feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.card{min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:28px 24px 24px;background:var(--bg)}
+.card.quote{background:var(--tint)}
+.card.read{background:var(--card)}
+.meta{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;color:var(--muted)}
+.meta b{color:var(--text)}
+.content{margin:auto 0}
+.tip-t{font-size:clamp(1.55rem,6vw,2.05rem);line-height:1.3;font-weight:800;margin:0;text-wrap:balance}
+blockquote{margin:0;padding-inline-start:18px;border-inline-start:4px solid var(--accent);font-family:var(--serif);font-size:clamp(1.5rem,5.6vw,2rem);line-height:1.4}
+cite{display:block;margin-top:14px;padding-inline-start:22px;font-style:normal;color:var(--muted)}
+.read h2{font-family:var(--serif);font-size:clamp(1.5rem,5.6vw,1.9rem);line-height:1.25;margin:0 0 14px}
+.read p{font-family:var(--serif);font-size:1.1rem;line-height:1.7;margin:0;max-width:62ch}
+.save,.btn{min-height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;align-self:flex-start}
+.card.read .save{background:var(--bg)}
+.save[aria-pressed="true"],.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.end .tip-t+p{color:var(--muted);line-height:1.6;margin:12px 0 0}
+.panel{flex:1;min-height:0;overflow-y:auto;padding:20px 16px 28px}
+.panel h1{font-size:1.5rem;line-height:1.25;margin:0 0 6px}
+.panel>p{color:var(--muted);margin:0 0 18px;line-height:1.5}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{text-align:start;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:3px;min-height:64px}
+.chip strong{font-size:1rem}
+.chip span{font-size:.82rem;color:var(--muted);line-height:1.35}
+.chip[aria-pressed="true"]{border:2px solid var(--accent);background:var(--tint);padding:13px}
+.saved .card{min-height:0;border:1px solid var(--line);border-radius:18px;margin-bottom:12px;padding:18px;gap:14px}
+.saved .tip-t{font-size:1.2rem}
+.saved blockquote{font-size:1.15rem}
+.saved .read h2{font-size:1.2rem}
+.saved .read p{font-size:1rem}
+.filters{display:flex;gap:6px;padding:8px 14px;overflow-x:auto;flex:0 0 auto}
+.flt,.fb{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:.85rem;white-space:nowrap}
+.flt[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:transparent}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.rf{display:flex;gap:6px}
+.fb{background:transparent;color:var(--muted)}
+.fb[aria-pressed="true"]{background:var(--tint);color:var(--text);border-color:var(--accent)}
+.saved .rf{display:none}
+.card.urge{background:var(--tint)}.urge{margin-top:16px;text-align:center}.u-time{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums}
+.u-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0}.u-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s linear}
+.u-orb{width:64px;height:64px;border-radius:50%;margin:10px auto;background:radial-gradient(circle,var(--accent),var(--accent2));opacity:.85;transform:scale(.7)}
+.urge.run .u-orb{animation:breath 8s ease-in-out infinite}@keyframes breath{0%,100%{transform:scale(.7)}50%{transform:scale(1.25)}}
+.u-msg{min-height:1.4em;color:var(--muted);font-weight:700}.u-btn{min-height:46px;padding:0 22px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-weight:700}
+@media (prefers-reduced-motion:reduce){.urge.run .u-orb{animation:none}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}.feed{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo" aria-hidden="true">☀</div>Rise</div>
+    <nav aria-label="Sections">
+      <button id="nFeed">Today</button>
+      <button id="nSaved">Saved</button>
+      <button id="nPick">Interests</button>
+      <button id="nLang" lang="ar">عربي</button>
+    </nav>
+  </header>
+  <div class="bar" id="barWrap"><i id="bar"></i></div>
+  <div class="filters" id="filters" role="group" aria-label="Filter"></div>
+  <main class="feed" id="feed" tabindex="0" aria-label="Today’s cards"></main>
+  <section class="panel saved" id="saved" hidden></section>
+  <section class="panel" id="pick" hidden>
+    <h1 id="pH">What do you want to hear about?</h1>
+    <p id="pP">Pick a few. Your daily set draws only from these.</p>
+    <div class="chips" id="chips"></div>
+    <div class="row"><button class="btn primary" id="go" disabled>Show my cards</button></div>
+  </section>
+</div>
+<script>
+(function(){
+"use strict";
+var K="rise.feed.v1",$=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var st={sel:[],saved:[],lang:"en",fb:{},flt:"all"};
+try{var r=JSON.parse(localStorage.getItem(K));if(r&&Array.isArray(r.sel)&&Array.isArray(r.saved)){st=r;st.lang=r.lang==="ar"?"ar":"en";st.fb=r.fb&&typeof r.fb==="object"?r.fb:{};st.flt=["tip","quote","read"].indexOf(r.flt)>-1?r.flt:"all"}}catch(e){}
+function persist(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+
+var D={
+focus:{n:"Focus",d:"Do one thing at a time",i:[
+ ["tip","Write the one thing you’ll finish today on a sticky note. Put it where your phone usually sits."],
+ ["tip","Work in 25-minute blocks. When the timer ends, stand up for two minutes before you decide whether to keep going."],
+ ["quote","If a man does not know to which port he is sailing, no wind is favorable.","Seneca"],
+ ["read","Your phone costs attention even face down","Some studies suggest a phone within reach uses up mental effort, even when it’s silent. Part of your mind keeps track of it. The fix is cheap: put it in another room for your next work block. Most people find the urge to check fades within about ten minutes, and the work feels lighter afterward."]]},
+calm:{n:"Calm",d:"Slow down when it’s loud",i:[
+ ["tip","Breathe in for four counts and out for six. A longer exhale tells your body it can slow down."],
+ ["tip","Name what you feel in one word. Putting a label on an emotion often takes some pressure off it."],
+ ["quote","We suffer more often in imagination than in reality.","Seneca"],
+ ["read","The five-minute worry window","Instead of fighting worries all day, give them a fixed slot. When one shows up, jot it down and tell yourself it has an appointment at 6 p.m. At that time, read your list. Many worries will have shrunk or passed. For the rest, write one small next step, and a worry becomes a task you can act on."]]},
+sleep:{n:"Sleep",d:"Wind down, wake up right",i:[
+ ["tip","Dim the lights an hour before bed. Your body reads bright light as daytime."],
+ ["tip","If you’re still awake after about 20 minutes, get up and do something quiet in low light, then try again."],
+ ["quote","Sleep that knits up the ravelled sleeve of care.","William Shakespeare, Macbeth"],
+ ["read","A fixed wake-up time matters most","People often focus on bedtime, but a steady wake-up time anchors your body clock more reliably. Pick one time, keep it within an hour on weekends, and get daylight soon after you wake. Evening sleepiness tends to follow within a week or two."]]},
+confidence:{n:"Confidence",d:"Trust yourself a bit more",i:[
+ ["tip","Keep a short list of things you handled that you weren’t sure you could. Read it before something hard."],
+ ["tip","Say the hard thing out loud once before the real conversation. Your voice gets used to the words."],
+ ["quote","It is not because things are difficult that we do not dare; it is because we do not dare that they are difficult.","Seneca"],
+ ["read","Confidence follows action","Waiting to feel confident before you start usually backfires. Confidence comes from evidence, and evidence comes from doing. Choose a version of the task that’s a little too small to fear, do it today, and count it. A string of small proofs does more than any pep talk."]]},
+habits:{n:"Habits",d:"Small steps that stick",i:[
+ ["tip","Attach a new habit to one you already have. After I pour my coffee, I write one line."],
+ ["tip","Make the first step take under two minutes. Starting is the hard part, and you can always do more."],
+ ["quote","A journey of a thousand miles begins with a single step.","Lao Tzu, Tao Te Ching"],
+ ["read","Never miss twice","Missing one day barely matters. Missing two starts a new pattern. Instead of chasing perfect streaks, set one rule: never miss twice. When you slip, do the smallest version of the habit the next day. It keeps your identity intact: you’re someone who does this, even in a bad week."]]},
+mindset:{n:"Mindset",d:"Change how a thought lands",i:[
+ ["tip","Swap “I have to” for “I get to” once today and notice whether anything shifts."],
+ ["tip","When a thought feels like a fact, ask: what would I tell a friend who said this to me?"],
+ ["quote","Waste no more time arguing about what a good man should be. Be one.","Marcus Aurelius, Meditations"],
+ ["read","Sort the thought before you react","Not every thought deserves the same response. A worry needs a reframe. A task needs a next step. A win needs a note on what made it work. Noise needs to be let go. Sorting a thought before reacting to it is often enough to make it lighter."]]}
+};
+var AR={
+focus:{n:"التركيز",d:"افعل شيئًا واحدًا في كل مرة",i:[
+["tip","اكتب على ورقة لاصقة الأمر الوحيد الذي ستنجزه اليوم، وضعها حيث تضع هاتفك عادةً."],
+["tip","اعمل في فترات من ٢٥ دقيقة. وعند انتهاء المؤقت، قف دقيقتين قبل أن تقرر هل تواصل."],
+["quote","من لا يعرف إلى أي ميناء يبحر، فلا ريحَ تناسبه.","سينيكا"],
+["read","هاتفك يستهلك انتباهك حتى وهو مقلوب","تشير بعض الدراسات إلى أن وجود الهاتف في متناول يدك يستهلك جهدًا ذهنيًا حتى لو كان صامتًا، فجزء من عقلك يظل يراقبه. والحل بسيط: ضعه في غرفة أخرى خلال فترة عملك القادمة. يلاحظ معظم الناس أن الرغبة في تفقده تخفّ خلال عشر دقائق تقريبًا، ويصبح العمل أخفّ بعدها."]]},
+calm:{n:"الهدوء",d:"تمهّل حين يعلو الضجيج",i:[
+["tip","استنشق على أربع عدّات وازفر على ست. الزفير الأطول يخبر جسمك أن بإمكانه أن يهدأ."],
+["tip","سمِّ ما تشعر به بكلمة واحدة. تسمية الشعور كثيرًا ما تخفف من ضغطه."],
+["quote","نعاني في الخيال أكثر مما نعاني في الواقع.","سينيكا"],
+["read","نافذة القلق ذات الدقائق الخمس","بدل أن تصارع همومك طوال اليوم، خصّص لها موعدًا ثابتًا. عندما يظهر همّ، دوّنه وقل لنفسك إن موعده الساعة السادسة مساءً. وحين يحين الوقت اقرأ قائمتك؛ سيكون كثير منها قد صغر أو زال. وللباقي اكتب خطوة صغيرة تالية، فيتحول القلق إلى مهمة يمكنك تنفيذها."]]},
+sleep:{n:"النوم",d:"استرخِ واستيقظ بشكل أفضل",i:[
+["tip","خفّف الإضاءة قبل النوم بساعة. جسمك يفهم الضوء الساطع على أنه نهار."],
+["tip","إن بقيت مستيقظًا بعد نحو ٢٠ دقيقة، فانهض وافعل شيئًا هادئًا تحت إضاءة خافتة، ثم حاول مجددًا."],
+["quote","النوم الذي يرتق نسيج الهموم الممزّق.","وليم شكسبير، ماكبث"],
+["read","موعد الاستيقاظ الثابت هو الأهم","يركّز الناس غالبًا على موعد النوم، لكن ثبات موعد الاستيقاظ يضبط ساعتك الداخلية بدرجة أفضل. اختر وقتًا واحدًا، وابقَ ضمن ساعة منه في عطلة نهاية الأسبوع، وتعرّض لضوء النهار بعد الاستيقاظ بقليل. وعادةً يأتيك النعاس مساءً خلال أسبوع أو أسبوعين."]]},
+confidence:{n:"الثقة",d:"ثق بنفسك أكثر قليلًا",i:[
+["tip","احتفظ بقائمة قصيرة بأمور تعاملت معها وأنت غير متأكد أنك قادر. اقرأها قبل أي موقف صعب."],
+["tip","قل الأمر الصعب بصوت عالٍ مرة قبل المحادثة الحقيقية. يعتاد صوتك على الكلمات."],
+["quote","لا نجرؤ لا لأن الأمور صعبة؛ بل هي صعبة لأننا لا نجرؤ.","سينيكا"],
+["read","الثقة تأتي بعد الفعل","انتظار الشعور بالثقة قبل البدء كثيرًا ما يأتي بنتيجة عكسية. الثقة تنبع من الدليل، والدليل يأتي من الفعل. اختر نسخة من المهمة أصغر من أن تخيفك، وأنجزها اليوم، واحسبها إنجازًا. سلسلة من البراهين الصغيرة تفعل أكثر من أي كلمات تشجيع."]]},
+habits:{n:"العادات",d:"خطوات صغيرة تدوم",i:[
+["tip","اربط العادة الجديدة بعادة تملكها. بعد أن أصبّ قهوتي، أكتب سطرًا واحدًا."],
+["tip","اجعل الخطوة الأولى أقل من دقيقتين. البداية هي الأصعب، ويمكنك دائمًا أن تفعل أكثر."],
+["quote","رحلة الألف ميل تبدأ بخطوة واحدة.","لاو تزو، داو دي جينغ"],
+["read","لا تفوّت مرتين","تفويت يوم واحد لا يضر كثيرًا، أما تفويت يومين فيبدأ نمطًا جديدًا. بدل مطاردة سلسلة أيام مثالية، ضع قاعدة واحدة: لا تفوّت مرتين. وإن تعثرت، فافعل أصغر نسخة من العادة في اليوم التالي. بذلك تبقى هويتك كما هي: أنت شخص يفعل هذا، حتى في أسبوع سيئ."]]},
+mindset:{n:"العقلية",d:"غيّر وقع الفكرة عليك",i:[
+["tip","استبدل «عليّ أن» بـ«من حقي أن» مرة واحدة اليوم، ولاحظ هل يتغير شيء."],
+["tip","حين تبدو الفكرة كأنها حقيقة، اسأل: ماذا كنت سأقول لصديق قال لي هذا؟"],
+["quote","كفّ عن الجدال حول ما ينبغي أن يكون عليه الإنسان الصالح، وكن واحدًا منهم.","ماركوس أوريليوس، التأملات"],
+["read","صنّف الفكرة قبل أن تتفاعل معها","ليست كل فكرة تستحق الاستجابة نفسها. القلق يحتاج إلى إعادة صياغة، والمهمة تحتاج إلى خطوة تالية، والإنجاز يحتاج إلى ملاحظة عمّا جعله ينجح، والضجيج يحتاج إلى أن تتركه. وتصنيف الفكرة قبل التفاعل معها كثيرًا ما يكفي لتخفيف وزنها."]]}
+};
+var X={
+focus:["Close every tab you aren’t using. Each open one is a small invitation to switch.","أغلق كل تبويب لا تستخدمه. كل تبويب مفتوح دعوة صغيرة للتنقل."],
+calm:["Look around and name five things you can see. It pulls your attention back to the room.","انظر حولك وسمِّ خمسة أشياء تراها. هذا يعيد انتباهك إلى المكان الذي أنت فيه."],
+sleep:["Keep your phone out of arm’s reach at night. Use a basic alarm clock if you can.","أبقِ هاتفك بعيدًا عن متناول يدك ليلًا. استخدم منبّهًا عاديًا إن أمكن."],
+confidence:["Slow your speech by a notch. Talking a little slower makes you sound as sure as you want to be.","أبطئ كلامك قليلًا. التمهّل يجعلك تبدو واثقًا كما تريد."],
+habits:["Leave tomorrow’s tools out tonight: running shoes by the door, book on the pillow.","جهّز أدوات الغد الليلة: حذاء الجري عند الباب، والكتاب على الوسادة."],
+mindset:["End the day by writing one thing that went better than you expected.","اختم يومك بكتابة شيء واحد سار أفضل مما توقعت."]
+};
+Object.keys(X).forEach(function(k){D[k].i.push(["tip",X[k][0]]);AR[k].i.push(["tip",X[k][1]])});
+var Y={
+focus:[
+["tip","Silence notifications for one hour. Almost nothing can’t wait that long.","اكتم الإشعارات ساعة واحدة. أغلب الأمور تحتمل الانتظار ساعة."],
+["tip","Start with the hardest task while your energy is highest.","ابدأ بأصعب مهمة حين تكون طاقتك في أعلى مستوياتها."],
+["tip","Keep a distraction list. Jot down the stray thought, then go back to work.","احتفظ بقائمة للمشتّتات. دوّن الفكرة الشاردة ثم عد إلى عملك."],
+["tip","Clear your desk of everything the task doesn’t need.","أفرغ مكتبك مما لا تحتاجه المهمة."],
+["tip","Decide your stopping point before you start. A clear finish line keeps you going.","حدّد نقطة التوقف قبل أن تبدأ. خط النهاية الواضح يدفعك للمواصلة."],
+["tip","Take real breaks away from screens. A short walk beats a quick scroll.","خذ استراحات حقيقية بعيدًا عن الشاشات. المشي القصير خير من التصفح السريع."],
+["quote","Concentration is the secret of strength in politics, in war, in trade, in short in all management of human affairs.","التركيز سرّ القوة في السياسة والحرب والتجارة، وفي إدارة شؤون الناس كلها.","Ralph Waldo Emerson","رالف والدو إمرسون"],
+["quote","Nothing is ours except time.","لا شيء لنا سوى الوقت.","Seneca","سينيكا"],
+["quote","It is not enough to be industrious; so are the ants. What are you industrious about?","لا يكفي أن تكون مجتهدًا؛ فالنمل مجتهد أيضًا. فيمَ أنت مجتهد؟","Henry David Thoreau","هنري ديفيد ثورو"]],
+calm:[
+["tip","Drop your shoulders and unclench your jaw. Check in with your body once an hour.","أرخِ كتفيك وافتح فكّك. تفقّد جسمك كل ساعة."],
+["tip","Step outside for five minutes. Fresh air and distance often reset a tense mood.","اخرج خمس دقائق. الهواء النقي والابتعاد يعيدان ضبط المزاج المتوتر."],
+["tip","Put a hand on your chest and take three slow breaths.","ضع يدك على صدرك وخذ ثلاثة أنفاس بطيئة."],
+["tip","Ask: will this matter in a year? Most things shrink with that question.","اسأل: هل سيهم هذا بعد سنة؟ معظم الأمور تصغر بهذا السؤال."],
+["tip","Do one thing at a time today. Hurry is mostly a habit.","افعل شيئًا واحدًا في كل مرة اليوم. الاستعجال في معظمه عادة."],
+["tip","Listen to one slow song with your full attention.","استمع إلى أغنية هادئة واحدة بكامل انتباهك."],
+["quote","People are disturbed not by things, but by the views they take of them.","لا تُزعج الناسَ الأشياءُ نفسُها، بل نظرتُهم إليها.","Epictetus","إبكتيتوس"],
+["quote","Anger, if not restrained, is frequently more hurtful to us than the injury that provokes it.","الغضب إن لم يُكبح كثيرًا ما يؤذينا أكثر من الإساءة التي أثارته.","Seneca","سينيكا"],
+["quote","Very little is needed to make a happy life; it is all within yourself, in your way of thinking.","القليل يكفي لحياة سعيدة؛ كل شيء في داخلك، في طريقة تفكيرك.","Marcus Aurelius, Meditations","ماركوس أوريليوس، التأملات"]],
+sleep:[
+["tip","Skip caffeine after midday. It stays in your body longer than you think.","تجنب الكافيين بعد الظهر. يبقى في جسمك أطول مما تظن."],
+["tip","Keep your bedroom cool, dark and quiet.","اجعل غرفة نومك باردة ومظلمة وهادئة."],
+["tip","Write tomorrow’s to-do list before bed. It gets the worries out of your head.","اكتب قائمة مهام الغد قبل النوم. هكذا تخرج الهموم من رأسك."],
+["tip","Use your bed for sleep only. Work and scrolling belong elsewhere.","خصّص سريرك للنوم فقط. العمل والتصفح مكانهما في غير السرير."],
+["tip","Finish heavy meals at least two hours before bed.","أنهِ الوجبات الثقيلة قبل النوم بساعتين على الأقل."],
+["tip","Try a warm shower an hour before bed. The cool-down afterward helps you drift off.","جرّب حمّامًا دافئًا قبل النوم بساعة. البرودة التي تليه تساعدك على النعاس."],
+["quote","To sleep, perchance to dream.","أن أنام، وربما أحلم.","William Shakespeare, Hamlet","وليم شكسبير، هاملت"],
+["quote","Blessed be the man who invented sleep.","طوبى لمن اخترع النوم.","Miguel de Cervantes, Don Quixote","ميغيل دي ثربانتس، دون كيشوت"],
+["quote","Sleep is the golden chain that ties health and our bodies together.","النوم سلسلة من ذهب تربط الصحة بأجسادنا.","Thomas Dekker","توماس ديكر"]],
+confidence:[
+["tip","Prepare one sentence you can open with. A start makes the rest easier.","جهّز جملة واحدة تبدأ بها. البداية تسهّل ما بعدها."],
+["tip","Speak first in one meeting this week.","كن أول من يتكلم في اجتماع واحد هذا الأسبوع."],
+["tip","Swap “sorry I’m late” for “thank you for waiting” where it fits.","حيث يناسب، استبدل «آسف على التأخر» بـ«شكرًا لانتظارك»."],
+["tip","Ask for feedback on something small. Learning how you’re seen softens the fear.","اطلب رأيًا في شيء صغير. معرفة كيف يراك الآخرون تخفف الخوف."],
+["tip","Keep promises to yourself, even tiny ones. That’s where self-trust is built.","أوفِ بوعودك لنفسك حتى الصغيرة منها. هنا تُبنى الثقة بالنفس."],
+["tip","Compare yourself today with yourself last year, not with someone else.","قارن نفسك اليوم بنفسك قبل عام، لا بغيرك."],
+["quote","Trust thyself: every heart vibrates to that iron string.","ثق بنفسك؛ فكل قلب يهتز لذلك الوتر الحديدي.","Ralph Waldo Emerson, Self-Reliance","رالف والدو إمرسون، الاعتماد على الذات"],
+["quote","Our doubts are traitors, and make us lose the good we oft might win by fearing to attempt.","شكوكنا خائنة، تضيّع علينا خيرًا كان في وسعنا نيله لو لم نخشَ المحاولة.","William Shakespeare, Measure for Measure","وليم شكسبير، قياس بقياس"],
+["quote","They can because they think they can.","يستطيعون لأنهم يظنون أنهم يستطيعون.","Virgil, Aeneid","فيرجيل، الإنيادة"]],
+habits:[
+["tip","Track a habit with a simple tick on a calendar. Seeing the chain motivates you.","تتبّع العادة بعلامة بسيطة على التقويم. رؤية السلسلة تحفّزك."],
+["tip","Change your surroundings, not your willpower: put the fruit in sight and hide the biscuits.","غيّر محيطك لا قوة إرادتك: ضع الفاكهة أمامك وأخفِ الحلوى."],
+["tip","Pick one habit, not five. Add the next only after this one feels easy.","اختر عادة واحدة لا خمسًا. أضف التالية بعد أن تصبح هذه سهلة."],
+["tip","Plan for the bad day: decide now what the tiny version will be.","خطّط ليوم سيّئ: قرّر الآن ما ستكون عليه النسخة الصغيرة."],
+["tip","Reward yourself right after, with something small and real.","كافئ نفسك فور الانتهاء بشيء صغير وحقيقي."],
+["tip","Tell one person what you’re doing. A little accountability goes a long way.","أخبر شخصًا واحدًا بما تفعله. قليل من المساءلة يصنع فرقًا كبيرًا."],
+["quote","Moral virtue comes about as a result of habit.","الفضيلة الخلقية تأتي نتيجةً للعادة.","Aristotle, Nicomachean Ethics","أرسطو، الأخلاق النيقوماخية"],
+["quote","While we are postponing, life speeds by.","بينما نؤجّل، تمضي الحياة مسرعة.","Seneca","سينيكا"],
+["quote","Practice is the best of all instructors.","الممارسة أفضل المعلّمين جميعًا.","Publilius Syrus","بوبليوس سيروس"]],
+mindset:[
+["tip","Replace “I can’t” with “I can’t yet.”","استبدل «لا أستطيع» بـ«لا أستطيع بعد»."],
+["tip","Treat a mistake as information. Ask what it taught you, not what it says about you.","عامل الخطأ كمعلومة. اسأل عمّا علّمك، لا عمّا يقوله عنك."],
+["tip","Notice the story you’re telling yourself, then ask if there’s a kinder one that’s equally true.","لاحظ القصة التي ترويها لنفسك، ثم اسأل: هل توجد قصة ألطف وصادقة بالقدر نفسه؟"],
+["tip","Focus on what you control today and let the rest be.","ركّز على ما تتحكم به اليوم ودع الباقي."],
+["tip","Thank someone specifically today. Gratitude trains your attention toward what’s working.","اشكر شخصًا بشكل محدد اليوم. الامتنان يدرّب انتباهك نحو ما ينجح."],
+["tip","Learn something small that you’re bad at. Being a beginner keeps you flexible.","تعلّم شيئًا صغيرًا لا تجيده. أن تكون مبتدئًا يُبقيك مرنًا."],
+["quote","The soul becomes dyed with the color of its thoughts.","تصطبغ النفس بلون أفكارها.","Marcus Aurelius, Meditations","ماركوس أوريليوس، التأملات"],
+["quote","Things do not change; we change.","الأشياء لا تتغير؛ نحن من نتغير.","Henry David Thoreau, Walden","هنري ديفيد ثورو، والدن"],
+["quote","Nothing great was ever achieved without enthusiasm.","ما من عظيم أُنجز بلا حماسة.","Ralph Waldo Emerson","رالف والدو إمرسون"]]
+};
+Object.keys(Y).forEach(function(k){Y[k].forEach(function(y){var q=y[0]==="quote";D[k].i.push(q?["quote",y[1],y[3]]:["tip",y[1]]);AR[k].i.push(q?["quote",y[2],y[4]]:["tip",y[2]])})});
+var Z={
+focus:[
+["Single-tasking beats multitasking","المهمة الواحدة أفضل من تعدد المهام","Switching between tasks costs time and quality, because your mind needs a moment to catch up each time. Pick one task, close everything else, and finish a clear chunk before checking anything. You’ll often get more done in 30 focused minutes than in an hour of hopping around.","التنقل بين المهام يكلّفك وقتًا وجودة، لأن عقلك يحتاج لحظة ليلحق بك في كل مرة. اختر مهمة واحدة، وأغلق كل ما عداها، وأنجز جزئًا واضحًا قبل أن تتفقد أي شيء. كثيرًا ما تنجز في ٣٠ دقيقة مركّزة أكثر مما تنجزه في ساعة من التنقل."],
+["Plan your first ten minutes","خطّط لأول عشر دقائق","The hardest part of focused work is the start. Before you finish for the day, write what you’ll do first tomorrow, down to the file you’ll open. Tomorrow’s you won’t have to decide, just begin, and momentum does the rest.","أصعب ما في العمل المركّز هو البداية. قبل أن تنهي يومك، اكتب ما ستفعله أولًا غدًا، حتى اسم الملف الذي ستفتحه. لن تضطر غدًا إلى اتخاذ قرار، بل ستبدأ فقط، ويتولى الزخم الباقي."],
+["Boredom is not a problem to fix","الملل ليس مشكلة تحتاج إلى حل","Many people reach for their phone the moment a task gets dull. That urge is a signal, not an order. Try staying with the boredom for two minutes. Often the discomfort passes, and your attention settles back into the work.","يمسك كثيرون بهواتفهم لحظة تصبح المهمة مملّة. هذه الرغبة إشارة لا أمر. جرّب أن تبقى مع الملل دقيقتين. كثيرًا ما يزول الانزعاج، ويعود انتباهك إلى العمل."]],
+calm:[
+["Why sighing helps","لماذا يفيدك التنهّد","A long sigh is one of the body’s own ways of resetting. Two quick breaths in through the nose, followed by a slow breath out through the mouth, can ease tension in under a minute. It’s a free tool you can use anywhere, even in a meeting.","التنهّد الطويل إحدى طرق الجسم الطبيعية لإعادة الضبط. شهيقان سريعان من الأنف يتبعهما زفير بطيء من الفم قد يخففان التوتر في أقل من دقيقة. إنها أداة مجانية تستخدمها في أي مكان، حتى في اجتماع."],
+["Make a calm corner","اصنع ركنًا هادئًا","Choose one spot at home that you only use for resting: a chair, a window seat, a rug. Keep it free of work and screens. Over time your body learns that this place means slowing down, and it starts to settle faster when you sit there.","اختر مكانًا واحدًا في بيتك لا تستخدمه إلا للراحة: كرسيًّا أو مقعدًا عند النافذة أو سجادة. أبقِه خاليًا من العمل والشاشات. مع الوقت يتعلم جسمك أن هذا المكان يعني التمهّل، فيهدأ أسرع حين تجلس فيه."],
+["Notice, don’t fix","لاحظ ولا تحاول الإصلاح","When you feel anxious, you don’t have to solve it right away. Try simply noticing: where do I feel this in my body? How strong is it, from one to ten? Observing a feeling from a small distance often loosens its grip.","حين تشعر بالقلق لا يلزمك حلّه فورًا. جرّب أن تلاحظ فقط: أين أشعر بهذا في جسمي؟ وما شدّته من واحد إلى عشرة؟ مراقبة الشعور من مسافة صغيرة كثيرًا ما تخفف قبضته."]],
+sleep:[
+["Naps: short and early","القيلولة: قصيرة ومبكرة","A nap can help, if it’s short. Keep it to about 20 minutes and finish before mid-afternoon. Longer or later naps can leave you groggy and make it harder to fall asleep at night. Set an alarm so a quick rest doesn’t turn into a long one.","القيلولة قد تفيد إن كانت قصيرة. اجعلها نحو ٢٠ دقيقة وانتهِ منها قبل منتصف العصر. القيلولة الأطول أو المتأخرة قد تتركك متثاقلًا وتصعّب النوم ليلًا. اضبط منبّهًا حتى لا تتحول الراحة القصيرة إلى طويلة."],
+["Don’t watch the clock","لا تراقب الساعة","Checking the time when you can’t sleep usually adds pressure: only three hours until I wake up. Turn the clock away. Lying down and resting still helps your body, even when sleep is slow to come, so aim for calm instead of counting.","النظر إلى الوقت حين يتعذر عليك النوم يزيد الضغط عادةً: بقيت ثلاث ساعات فقط. أدر الساعة بعيدًا. الاستلقاء والراحة يفيدان جسمك حتى لو تأخر النوم، فاسعَ إلى الهدوء بدل العدّ."],
+["Light in the morning","ضوء الصباح","Morning daylight tells your body clock that the day has begun, which helps you feel sleepy at the right time that night. Ten minutes outside after waking, even on a cloudy day, is a simple way to support your sleep.","ضوء النهار صباحًا يخبر ساعتك الداخلية أن اليوم قد بدأ، فيساعدك على الشعور بالنعاس في الوقت المناسب ليلًا. عشر دقائق في الخارج بعد الاستيقاظ، حتى في يوم غائم، وسيلة بسيطة لدعم نومك."]],
+confidence:[
+["Prepare, then let go","استعدّ ثم أطلق","Preparing helps, but over-preparing can become a way of hiding. Decide what ready enough looks like: three key points, one example. Then go. Most people care far less about small slips than you expect, and what you offer matters more than how polished it is.","الاستعداد مفيد، لكن المبالغة فيه قد تتحول إلى اختباء. حدّد ما يعنيه «جاهز بما يكفي»: ثلاث نقاط رئيسية ومثال واحد. ثم انطلق. معظم الناس يهتمون بالهفوات الصغيرة أقل بكثير مما تتوقع، وما تقدّمه أهم من مدى صقله."],
+["Body first","ابدأ من الجسد","How you stand and breathe affects how you feel. Before something nerve-racking, plant both feet, drop your shoulders and take a slow breath out. It won’t erase nerves, but it gives you a steadier base to speak and think from.","طريقة وقوفك وتنفّسك تؤثر في شعورك. قبل موقف مربك، ثبّت قدميك وأرخِ كتفيك وأخرج نفسًا بطيئًا. هذا لن يمحو التوتر، لكنه يمنحك أساسًا أثبت تتكلم وتفكر منه."],
+["Own your wins","اعترف بإنجازاتك","Many people shrug off praise and remember every mistake. Try writing down what you did well after a task, plainly and without “just” or “only.” Reading the list later gives you a truer picture of what you can do.","يتجاهل كثيرون المديح ويتذكرون كل خطأ. جرّب أن تكتب بعد كل مهمة ما أحسنت فيه، ببساطة ودون «فقط» أو «مجرد». وقراءة القائمة لاحقًا تعطيك صورة أصدق عمّا تقدر عليه."]],
+habits:[
+["Make it obvious","اجعلها واضحة","A habit needs a cue. Put the guitar on a stand in the living room, the water bottle on your desk, the vitamins next to your toothbrush. When the cue is hard to miss, you rely less on remembering and more on simply doing.","العادة تحتاج إلى إشارة. ضع الغيتار على حامل في غرفة الجلوس، وزجاجة الماء على مكتبك، والفيتامينات بجانب فرشاة أسنانك. حين تصبح الإشارة صعبة التجاهل، تعتمد على التذكّر أقل وعلى الفعل أكثر."],
+["Make it easy","اجعلها سهلة","Every extra step between you and a habit makes it less likely to happen. Lay out your clothes, pre-cut the vegetables, open the document you’ll write in. Remove one small obstacle today and the habit gets lighter.","كل خطوة إضافية بينك وبين العادة تقلل احتمال حدوثها. جهّز ملابسك، وقطّع الخضار مسبقًا، وافتح المستند الذي ستكتب فيه. أزِل عقبة صغيرة واحدة اليوم، فتصبح العادة أخف."],
+["Be patient with the curve","اصبر على المنحنى","Early progress feels slow, and many people quit just before results show. Think of a habit like a savings account: small deposits that seem to do nothing at first, then add up. Keep going a little longer than feels reasonable.","التقدم في البداية يبدو بطيئًا، ويتوقف كثيرون قبل أن تظهر النتائج بقليل. فكّر في العادة كحساب ادخار: إيداعات صغيرة لا تبدو مؤثرة أول الأمر ثم تتراكم. واصل أطول قليلًا مما يبدو معقولًا."]],
+mindset:[
+["Growth over proving","التطوّر قبل الإثبات","When you’re trying to prove yourself, every mistake feels like a verdict. When you’re trying to improve, it’s just feedback. Shifting from I must look capable to I want to get better makes challenges feel more like practice and less like a test.","حين تحاول إثبات نفسك يبدو كل خطأ حكمًا عليك. وحين تحاول التحسّن يكون الخطأ ملاحظة ليس إلا. الانتقال من «يجب أن أبدو كفئًا» إلى «أريد أن أتحسّن» يجعل التحديات أقرب إلى التدريب منها إلى الاختبار."],
+["The kind inner voice","الصوت الداخلي اللطيف","Notice how you speak to yourself when something goes wrong. If it’s harsher than how you’d speak to a friend, try rewriting it. Being kind to yourself isn’t lowering the bar; people tend to recover and try again faster when they’re not beating themselves up.","لاحظ كيف تخاطب نفسك حين يسوء شيء. إن كانت لهجتك أقسى مما تخاطب به صديقًا، فحاول إعادة صياغتها. اللطف مع النفس لا يخفض المعايير؛ فالناس يتعافون ويعاودون المحاولة أسرع حين لا يجلدون ذواتهم."],
+["Zoom out","وسّع الصورة","A bad day can feel like a bad life when you’re inside it. Zoom out: how does this look from a week away, or a month? You don’t have to pretend it doesn’t hurt. You’re only making room for the larger picture, which is usually kinder.","اليوم السيئ قد يبدو حياة سيئة وأنت في داخله. وسّع الصورة: كيف يبدو هذا بعد أسبوع أو شهر؟ لا يلزمك أن تتظاهر بأنه لا يؤلم، أنت فقط تفسح مجالًا للصورة الأكبر، وهي غالبًا ألطف."]]
+};
+Object.keys(Z).forEach(function(k){Z[k].forEach(function(y){D[k].i.push(["read",y[0],y[2]]);AR[k].i.push(["read",y[1],y[3]])})});
+D.letgo={n:"Letting go",d:"Make peace with the past",i:[
+["tip","When a memory pulls at you, name it: “That’s a memory.” Then gently return to what you were doing."],
+["tip","Write the thought on paper instead of replaying it in your head. Once it’s written, you can close the page."],
+["tip","Give yourself a short window, say ten minutes, to remember. When it ends, do something with your hands or your body."],
+["tip","You can be grateful for what someone gave you and still not need them in your life now."],
+["quote","No man ever steps in the same river twice.","Heraclitus"],
+["quote","Make the best use of what is in your power, and take the rest as it happens.","Epictetus"],
+["read","Why the mind replays the past","The mind often returns to emotional or unfinished memories, especially when things are quiet. That doesn’t mean you want to go back. Often it’s just the mind sorting through what mattered. Notice it kindly, and let it pass like weather."],
+["read","Keep what mattered, release the rest","You don’t have to erase the past to move forward. Keep what taught you something or made you glad, and set down the rest: the what-ifs, the replays, the arguments you’ll never have. What you carry should help you walk, not weigh you down."]]};
+AR.letgo={n:"التخلّي",d:"صالح ماضيك",i:[
+["tip","حين تشدّك ذكرى، سمِّها: «هذه ذكرى». ثم عد بهدوء إلى ما كنت تفعله."],
+["tip","اكتب الفكرة على ورقة بدل أن تعيد تشغيلها في رأسك. وحين تُكتب، يمكنك أن تغلق الصفحة."],
+["tip","امنح نفسك وقتًا قصيرًا، عشر دقائق مثلًا، لتتذكّر. وحين ينتهي، افعل شيئًا بيديك أو بجسمك."],
+["tip","يمكنك أن تكون ممتنًّا لما أعطاك إياه شخص ما دون أن تحتاجه في حياتك الآن."],
+["quote","لا يخطو أحد في النهر نفسه مرتين.","هيراقليطس"],
+["quote","اجعل أفضل استعمالك لما هو في قدرتك، وتقبّل الباقي كما يأتي.","إبكتيتوس"],
+["read","لماذا يعيد العقل تشغيل الماضي","كثيرًا ما يعود العقل إلى الذكريات العاطفية أو غير المكتملة، خاصة حين تهدأ الحول. وهذا لا يعني أنك تريد العودة. فغالبًا هو العقل يراجع ما كان مهمًّا. لاحظه بلطف، ودعه يمرّ كما تمرّ الغيوم."],
+["read","احتفظ بما كان مهمًّا واترك الباقي","لا يلزمك محو الماضي لتمضي إلى الأمام. احتفظ بما علّمك أو أفرحك، وضع الباقي: الـ«لو» وإعادة المشاهد والجدالات التي لن تحدث أبدًا. ما تحمله ينبغي أن يعينك على المشي، لا أن يثقل عليك."]]};
+D.quit={n:"Quitting",d:"Break habits you want to stop",i:[
+["tip","When you feel pulled back to the habit, pause for ten minutes. Notice what you’re feeling and try the alternative you planned."],
+["tip","Add one extra step between you and the habit. For gaming or scrolling, try turning off notifications or logging out."],
+["tip","Plan what you’ll do at the time you usually fall into the habit. Try a short walk, a few pages of a book, or a call with a friend."],
+["tip","Notice what happens right before you return to the habit. If you’re bored, stressed, or lonely, choose an alternative that meets that need."],
+["quote","It is not that we have a short time to live, but that we waste much of it.","Seneca"],
+["quote","He who conquers others is strong; he who conquers himself is mighty.","Lao Tzu, Tao Te Ching"],
+["read","What you gain by quitting","Quitting a habit can feel like losing something, but it also frees hours, attention and energy. Track what you gain: hours saved, things started. That list is stronger than willpower on a hard day."],
+["read","When you slip","A slip doesn’t erase your progress. Note what led to it, forgive it, and restart the next day. Treat the slip as information about your triggers, not proof that you can’t change."]]};
+AR.quit={n:"الإقلاع عن العادات",d:"توقّف عن عادة لا تريد الاستمرار فيها",i:[
+["tip","حين تشعر برغبة في العودة إلى العادة، تمهّل عشر دقائق. لاحظ ما تشعر به وجرّب البديل الذي اخترته."],
+["tip","أضف خطوة تجعل العودة إلى العادة أصعب. إذا كانت ألعابًا أو تصفحًا، جرّب إيقاف الإشعارات أو تسجيل الخروج."],
+["tip","خطّط لما ستفعله في الوقت الذي تعود فيه عادةً إلى هذا السلوك. جرّب نزهة قصيرة أو قراءة بضع صفحات أو الاتصال بصديق."],
+["tip","لاحظ ما يحدث قبل العودة إلى العادة مباشرةً. إذا شعرت بالملل أو التوتر أو الوحدة، اختر بديلًا يلبي تلك الحاجة."],
+["quote","ليس أن وقتنا للحياة قصير، بل إننا نضيّع الكثير منه.","سينيكا"],
+["quote","من يقهر الآخرين قوي، ومن يقهر نفسه قدير.","لاو تزو، داو دي جينغ"],
+["read","ماذا تكسب بالتوقف","ترك العادة قد يبدو خسارة، لكنه يحرر أيضًا ساعات وانتباهًا وطاقة. تتبّع ما تكسبه: ساعات توفّرت وأشياء بدأتها. تلك القائمة أقوى من الإرادة في يوم صعب."],
+["read","حين تتعثّر","العثرة لا تمحو تقدّمك. دوّن ما أدى إليها، وسامح نفسك، وابدأ مجددًا في اليوم التالي. اعتبر العثرة معلومة عن محفّزاتك، لا دليلًا على أنك لا تستطيع التغيير."]]};
+D.quit.i.push(["urge","Urge surf","Feel pulled back to the habit? Take three minutes to breathe comfortably and notice how the urge changes. Then choose what to do next."]);
+AR.quit.i.push(["urge","امتطِ الموجة","هل تشعر برغبة في العودة إلى العادة؟ خذ ثلاث دقائق للتنفّس بهدوء ولاحظ كيف تتغيّر الرغبة. ثم اختر ما ستفعله بعد ذلك."]);
+var UR={on:false,end:0,iv:0,done:false};
+function ue(id){return document.getElementById(id)}
+function fmtU(ms){var s=Math.max(0,Math.ceil(ms/1000));return(s/60|0)+":"+("0"+s%60).slice(-2)}
+function urgeHtml(x){if(view==="saved")return'<h2>'+esc(x.a)+'</h2><p>'+esc(x.b)+'</p>';
+ return'<h2>'+esc(x.a)+'</h2><p>'+esc(x.b)+'</p><div class="urge'+(UR.on?" run":"")+'"><div class="u-orb"></div><div class="u-time" id="uTime">'+(UR.on?fmtU(UR.end-Date.now()):"3:00")+'</div><div class="u-bar"><i id="uBar"></i></div><div class="u-msg" id="uMsg">'+(UR.done?u("uDone"):"")+'</div><button class="u-btn" data-urge="1" type="button">'+(UR.on?u("uStop"):u("uStart"))+"</button></div>"}
+function urgeUi(){var b=document.querySelector("[data-urge]"),w=document.querySelector(".urge");if(b)b.textContent=UR.on?u("uStop"):u("uStart");if(w)w.className="urge"+(UR.on?" run":"")}
+function urgeStop(fin){clearInterval(UR.iv);UR.on=false;UR.done=fin;urgeUi();var m=ue("uMsg");if(m)m.textContent=fin?u("uDone"):"";if(!fin){if(ue("uTime"))ue("uTime").textContent="3:00";if(ue("uBar"))ue("uBar").style.width="0%"}else{try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}}
+function urgeTick(){var left=UR.end-Date.now();if(left<=0){if(ue("uTime"))ue("uTime").textContent="0:00";if(ue("uBar"))ue("uBar").style.width="100%";urgeStop(true);return}
+ var el=18e4-left;if(ue("uTime"))ue("uTime").textContent=fmtU(left);if(ue("uBar"))ue("uBar").style.width=(el/18e4*100)+"%";if(ue("uMsg"))ue("uMsg").textContent=u(Math.floor(el/4000)%2?"uOut":"uIn")}
+function urgeToggle(){if(UR.on){urgeStop(false);return}UR.on=true;UR.done=false;UR.end=Date.now()+18e4;clearInterval(UR.iv);UR.iv=setInterval(urgeTick,500);urgeUi();urgeTick()}
+var all=[];
+Object.keys(D).forEach(function(k){D[k].i.forEach(function(it,j){all.push({id:k+j,k:k,j:j,t:it[0]})})});
+
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function today(){
+  var d=new Date(),rnd=rng(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate());
+  var sc={};Object.keys(st.fb).forEach(function(id){var c=all.filter(function(y){return y.id===id})[0];if(c){sc[c.k]=(sc[c.k]||0)+st.fb[id];sc[c.t]=(sc[c.t]||0)+st.fb[id]}});
+  var p=all.filter(function(x){return st.sel.indexOf(x.k)>-1&&st.fb[x.id]!==-1&&(st.flt==="all"||x.t===st.flt)});
+  p.forEach(function(x){var w=Math.max(.2,1+.3*((sc[x.k]||0)+(sc[x.t]||0)));x.key=Math.pow(rnd(),1/w)});p.sort(function(a,b){return b.key-a.key});
+  return p.slice(0,10);
+}
+var U={en:{feed:"Today",saved:"Saved",pick:"Interests",lang:"عربي",tip:"Tip",quote:"Quote",read:"1-minute read",save:"Save",sd:"Saved",done:"Done for today",end:"That’s today’s set.",endP:"Fresh cards arrive tomorrow. Until then, revisit what you saved or change your interests.",open:"Open saved",change:"Change interests",kept:" kept for later.",none:"Nothing saved yet. Tap Save on a card to keep it here.",h:"What do you want to hear about?",p:"Pick a few. Your daily set draws only from these.",go:"Show my cards",urge:"Urge surf",uStart:"Start 3 minutes",uStop:"Stop",uIn:"Breathe in",uOut:"Breathe out",uDone:"The wave passed. You stayed.",all:"All",tips:"Tips",quotes:"Quotes",reads:"Reads",helped:"This helped",notme:"Not for me",empty:"No cards of this type for your interests today. Try another filter."},
+ar:{feed:"اليوم",saved:"المحفوظات",pick:"اهتماماتي",lang:"English",tip:"نصيحة",quote:"اقتباس",read:"قراءة دقيقة",save:"احفظ",sd:"تم الحفظ",done:"انتهيت لليوم",end:"هذه مجموعة اليوم.",endP:"تصلك بطاقات جديدة غدًا. إلى ذلك الحين، راجع ما حفظته أو غيّر اهتماماتك.",open:"افتح المحفوظات",change:"غيّر الاهتمامات",kept:" محفوظة لوقت لاحق.",none:"لا شيء محفوظ بعد. اضغط «احفظ» على أي بطاقة لتجدها هنا.",h:"ما الذي تريد أن تقرأ عنه؟",p:"اختر بعضها. مجموعتك اليومية تُسحب منها فقط.",go:"اعرض بطاقاتي",urge:"امتطِ الموجة",uStart:"ابدأ ٣ دقائق",uStop:"إيقاف",uIn:"شهيق",uOut:"زفير",uDone:"مرّت الموجة. أنت باقٍ.",all:"الكل",tips:"نصائح",quotes:"اقتباسات",reads:"قراءات",helped:"أفادتني",notme:"ليست لي",empty:"لا توجد بطاقات من هذا النوع لاهتماماتك اليوم. جرّب مرشحًا آخر."}};
+var u=function(k){return U[st.lang][k]};
+var DD=function(){return st.lang==="ar"?AR:D};
+function inner(x){
+  if(x.t==="quote")return '<blockquote>“'+esc(x.a)+'”</blockquote><cite>'+esc(x.b)+'</cite>';
+  if(x.t==="urge")return urgeHtml(x);
+  if(x.t==="read")return '<h2>'+esc(x.a)+'</h2><p>'+esc(x.b)+'</p>';
+  return '<p class="tip-t">'+esc(x.a)+'</p>';
+}
+function card(x){
+  var s=st.saved.indexOf(x.id)>-1;var it=DD()[x.k].i[x.j];x=Object.assign({},x,{a:it[1],b:it[2]});
+  return '<article class="card '+x.t+'"><div class="meta"><b>'+u(x.t)+'</b><span>'+DD()[x.k].n+'</span></div>'+
+    '<div class="content">'+inner(x)+'</div>'+
+    '<div class="acts"><button class="save" data-id="'+x.id+'" aria-pressed="'+s+'">'+(s?u("sd"):u("save"))+'</button><span class="rf"><button class="fb" data-fb="1" data-fid="'+x.id+'" aria-pressed="'+(st.fb[x.id]===1)+'">'+u("helped")+'</button><button class="fb" data-fb="-1" data-fid="'+x.id+'" aria-pressed="'+(st.fb[x.id]===-1)+'">'+u("notme")+'</button></span></div></article>';
+}
+
+var view="";
+function show(v){
+  view=v;
+  ["feed","saved","pick"].forEach(function(n){$("#"+n).hidden=n!==v});
+  $("#barWrap").hidden=v!=="feed";$("#filters").hidden=v!=="feed";
+  [["nFeed","feed"],["nSaved","saved"],["nPick","pick"]].forEach(function(a){$("#"+a[0]).setAttribute("aria-current",a[1]===v)});
+  if(v==="feed"){renderFilters();renderFeed()}
+  if(v==="saved")renderSaved();
+  if(v==="pick")renderPick();
+}
+function renderFilters(){
+  var a=[["all","all"],["tip","tips"],["quote","quotes"],["read","reads"]];
+  $("#filters").innerHTML=a.map(function(x){return '<button class="flt" data-flt="'+x[0]+'" aria-pressed="'+(st.flt===x[0])+'">'+u(x[1])+'</button>'}).join("");
+}
+function renderFeed(){
+  var f=$("#feed");
+  var t=today();f.innerHTML=(t.length?t.map(card).join(""):'<article class="card"><div class="content"><p class="tip-t">'+u("empty")+'</p></div></article>')+
+   '<article class="card end"><div class="meta"><b>'+u("done")+'</b><span></span></div><div class="content"><p class="tip-t">'+u("end")+'</p><p>'+u("endP")+'</p>'+
+   '<div class="row"><button class="btn primary" data-go="saved">'+u("open")+'</button><button class="btn" data-go="pick">'+u("change")+'</button></div></div><span></span></article>';
+  f.scrollTop=0;updateBar();
+}
+function updateBar(){
+  var f=$("#feed"),n=f.children.length,i=Math.round(f.scrollTop/Math.max(f.clientHeight,1));
+  $("#bar").style.width=Math.min(100,(i+1)/n*100)+"%";
+}
+function renderSaved(){
+  var items=st.saved.map(function(id){return all.filter(function(x){return x.id===id})[0]}).filter(Boolean);
+  $("#saved").innerHTML='<h1>'+u("saved")+'</h1>'+(items.length?'<p>'+items.length+u("kept")+'</p>'+items.map(card).join(""):'<p>'+u("none")+'</p>');
+}
+function renderPick(){
+  $("#chips").innerHTML=Object.keys(D).map(function(k){
+    return '<button class="chip" data-k="'+k+'" aria-pressed="'+(st.sel.indexOf(k)>-1)+'"><strong>'+DD()[k].n+'</strong><span>'+DD()[k].d+'</span></button>';
+  }).join("");
+  $("#go").disabled=!st.sel.length;
+}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.fb){var fid=b.dataset.fid,v=+b.dataset.fb;if(st.fb[fid]===v)delete st.fb[fid];else st.fb[fid]=v;persist();
+    document.querySelectorAll('.fb[data-fid="'+fid+'"]').forEach(function(x){x.setAttribute("aria-pressed",st.fb[fid]===+x.dataset.fb)});return}
+  if(b.dataset.urge){urgeToggle();return}
+  if(b.dataset.flt){st.flt=b.dataset.flt;persist();renderFilters();renderFeed();return}
+  if(b.dataset.id){
+    var i=st.saved.indexOf(b.dataset.id);
+    if(i>-1)st.saved.splice(i,1);else st.saved.push(b.dataset.id);
+    persist();
+    if(view==="saved"){renderSaved();return}
+    document.querySelectorAll('.save[data-id="'+b.dataset.id+'"]').forEach(function(x){
+      var s=st.saved.indexOf(b.dataset.id)>-1;x.setAttribute("aria-pressed",s);x.textContent=s?u("sd"):u("save");
+    });
+  }else if(b.dataset.k){
+    var j=st.sel.indexOf(b.dataset.k);
+    if(j>-1)st.sel.splice(j,1);else st.sel.push(b.dataset.k);
+    persist();renderPick();
+  }else if(b.dataset.go){show(b.dataset.go)}
+});
+$("#nFeed").onclick=function(){show(st.sel.length?"feed":"pick")};
+function applyLang(){
+  var a=st.lang==="ar",h=document.documentElement;h.lang=a?"ar":"en";h.dir=a?"rtl":"ltr";
+  $("#nFeed").textContent=u("feed");$("#nSaved").textContent=u("saved");$("#nPick").textContent=u("pick");
+  var b=$("#nLang");b.textContent=u("lang");b.lang=a?"en":"ar";
+  $("#pH").textContent=u("h");$("#pP").textContent=u("p");$("#go").textContent=u("go");
+  $("#feed").setAttribute("aria-label",a?"بطاقات اليوم":"Today’s cards");
+}
+$("#nLang").onclick=function(){st.lang=st.lang==="ar"?"en":"ar";persist();applyLang();show(view)};
+$("#nSaved").onclick=function(){show("saved")};
+$("#nPick").onclick=function(){show("pick")};
+$("#go").onclick=function(){show("feed")};
+$("#feed").addEventListener("scroll",updateBar,{passive:true});
+applyLang();
+show(st.sel.length?"feed":"pick");
+})();
+</script>
+</body>
+</html>
